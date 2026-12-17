@@ -97,7 +97,7 @@
 
       const textId = `tafsir-text-${Math.random().toString(36).slice(2)}`;
       item.innerHTML = `
-        <div class="odov-tafsir-name">${t.name}${t.sub_label ? ' · ' + t.sub_label : ''}</div>
+        <div class="odov-tafsir-name">${escHtml(t.name || '')}${t.sub_label ? ' · ' + escHtml(t.sub_label) : ''}</div>
         <div class="odov-tafsir-text" id="${textId}">${escHtml(t.text || '')}</div>
         <button class="odov-tafsir-readmore" data-target="${textId}">Baca selengkapnya ▾</button>
       `;
@@ -126,7 +126,7 @@
   }
 
   function escHtml(str) {
-    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
 
   // ── Show / Hide ──

@@ -1127,8 +1127,8 @@
     if (data.results && data.results.length > 0) {
       data.results.forEach(function(r, idx) {
         html += '<div class="ayat-card">';
-        html += '<div class="ayat-label">QS. ' + escapeHtml(r.surah_name || String(r.surah)) + ': ' + r.ayah + '</div>';
-        if (r.text_arab) html += '<div class="ayat-arab">' + r.text_arab + '</div>';
+        html += '<div class="ayat-label">QS. ' + escapeHtml(r.surah_name || String(r.surah)) + ': ' + escapeHtml(String(r.ayah)) + '</div>';
+        if (r.text_arab) html += '<div class="ayat-arab">' + escapeHtml(r.text_arab) + '</div>';
         if (r.terjemahan) html += '<p class="ayat-terjemahan">' + escapeHtml(r.terjemahan) + '</p>';
         if (r.tafsir_list && r.tafsir_list.length > 0) {
           r.tafsir_list.forEach(function(t, tIdx) {
@@ -1238,7 +1238,7 @@
         const item = document.createElement('div');
         item.className = 'odov-tafsir-item';
         item.innerHTML =
-          '<div class="odov-tafsir-name">' + t.name + (t.sub_label ? ' · ' + t.sub_label : '') + '</div>' +
+          '<div class="odov-tafsir-name">' + escapeHtml(t.name || '') + (t.sub_label ? ' · ' + escapeHtml(t.sub_label) : '') + '</div>' +
           '<div class="odov-tafsir-text" id="' + tid + '">' + escapeHtml(t.text || '') + '</div>' +
           '<button class="odov-tafsir-readmore" data-target="' + tid + '">Baca selengkapnya ▾</button>';
         tList.appendChild(item);
