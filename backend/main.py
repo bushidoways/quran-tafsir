@@ -32,7 +32,9 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    # API ini publik dan tanpa login/cookie. Credentials dimatikan supaya
+    # wildcard origin tidak pernah bisa dipakai membaca respons ber-cookie.
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -42,17 +44,31 @@ app.add_middleware(
 # ----------------------------------------------------------------
 _cache: dict = {}
 CACHE_TTL = 3600  # 1 jam
+# Batas jumlah entri supaya RAM tidak habis kalau ada yang mengirim
+# jutaan kata kunci pencarian unik (setiap keyword disimpan di cache).
+CACHE_MAX_ENTRIES = 2000
 
 
 def cache_get(key: str):
     entry = _cache.get(key)
-    if entry and (time.time() - entry["ts"]) < CACHE_TTL:
+    if entry is None:
+        return None
+    if (time.time() - entry["ts"]) < CACHE_TTL:
         return entry["data"]
+    _cache.pop(key, None)  # entri kedaluwarsa langsung dibuang
     return None
 
 
 def cache_set(key: str, data):
+    _cache.pop(key, None)  # pindahkan ke posisi paling baru
     _cache[key] = {"data": data, "ts": time.time()}
+    if len(_cache) > CACHE_MAX_ENTRIES:
+        now = time.time()
+        for k in [k for k, v in _cache.items() if now - v["ts"] >= CACHE_TTL]:
+            del _cache[k]
+        # Masih penuh? buang entri paling lama (dict menjaga urutan sisip).
+        while len(_cache) > CACHE_MAX_ENTRIES:
+            del _cache[next(iter(_cache))]
 
 
 # ----------------------------------------------------------------
